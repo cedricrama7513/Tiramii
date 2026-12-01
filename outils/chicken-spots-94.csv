@@ -1,0 +1,83 @@
+ville,cp,nom,adresse,adresse_approximative,cuisine,prioritaire,google_maps,lat,lon
+Alfortville,94140,Chicken Corner,92 Rue Paul Vaillant Couturier,,,oui,https://www.google.com/maps/search/?api=1&query=Chicken%20Corner%20Alfortville,48.8102235,2.4168983
+Alfortville,94140,GS poulet & salade,202 Rue Paul Vaillant Couturier,oui,,,https://www.google.com/maps/search/?api=1&query=GS%20poulet%20%26%20salade%20Alfortville,48.8017854,2.4213908
+Alfortville,94140,King Poulet,Rue de Choisy,,,,https://www.google.com/maps/search/?api=1&query=King%20Poulet%20Alfortville,48.7894391,2.4254493
+Alfortville,94140,La Rôtisserie,12 Rue de Seine,,chicken,oui,https://www.google.com/maps/search/?api=1&query=La%20R%C3%B4tisserie%20Alfortville,48.8099774,2.4149915
+Boissy-Saint-Léger,94470,Chicken Spot,3 Boulevard de la Gare,oui,friture,,https://www.google.com/maps/search/?api=1&query=Chicken%20Spot%20Boissy-Saint-L%C3%A9ger,48.752919,2.506205
+Boissy-Saint-Léger,94470,Crousti Game,2bis Boulevard de la Gare,oui,,,https://www.google.com/maps/search/?api=1&query=Crousti%20Game%20Boissy-Saint-L%C3%A9ger,48.7519447,2.5050209
+Cachan,94230,Chick'n Collect,25 Avenue Aristide Briand,oui,,,https://www.google.com/maps/search/?api=1&query=Chick%27n%20Collect%20Cachan,48.800066,2.3236591
+Cachan,94230,Master poulet,30 Avenue Carnot,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Master%20poulet%20Cachan,48.7980217,2.328481
+Cachan,94230,Maxin Chicken,2 Rue François Villon,,,,https://www.google.com/maps/search/?api=1&query=Maxin%20Chicken%20Cachan,48.7857938,2.3313611
+Cachan,94230,Original Grill Poulet,18 Avenue Louis Georgeon,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Original%20Grill%20Poulet%20Cachan,48.7933782,2.3352753
+Cachan,94230,Poulet Grillé,4 Rue de la Grange Ory,,,,https://www.google.com/maps/search/?api=1&query=Poulet%20Grill%C3%A9%20Cachan,48.8006871,2.3241917
+Champigny-sur-Marne,94500,Big Chicken,85 Avenue de la République,oui,chicken;burger,,https://www.google.com/maps/search/?api=1&query=Big%20Chicken%20Champigny-sur-Marne,48.823055,2.5103126
+Champigny-sur-Marne,94500,Birdz,2 Rue de l'Église,,chicken,,https://www.google.com/maps/search/?api=1&query=Birdz%20Champigny-sur-Marne,48.8130767,2.5118894
+Champigny-sur-Marne,94500,Chicken Hut,100 Avenue de la République,oui,chicken;burger;french_tacos,,https://www.google.com/maps/search/?api=1&query=Chicken%20Hut%20Champigny-sur-Marne,48.8242728,2.5098422
+Champigny-sur-Marne,94500,Chicken Ville,34 Rue Louis Talamoni,oui,pizza;french_tacos,,https://www.google.com/maps/search/?api=1&query=Chicken%20Ville%20Champigny-sur-Marne,48.8130145,2.5124986
+Champigny-sur-Marne,94500,Chick’n & Co,26 Avenue Salvador Allendé,oui,,,https://www.google.com/maps/search/?api=1&query=Chick%E2%80%99n%20%26%20Co%20Champigny-sur-Marne,48.8093011,2.5455407
+Champigny-sur-Marne,94500,Crousti Chicken,19 Rue Jean Jaurès,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Crousti%20Chicken%20Champigny-sur-Marne,48.8157411,2.5044191
+Champigny-sur-Marne,94500,Krousti Grill,1 Rue Benjamin Moloise,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Krousti%20Grill%20Champigny-sur-Marne,48.8170901,2.4961361
+Champigny-sur-Marne,94500,La Bonne Braise,35 Rue Jean Jaurès,,chicken,oui,https://www.google.com/maps/search/?api=1&query=La%20Bonne%20Braise%20Champigny-sur-Marne,48.8152514,2.5061733
+Champigny-sur-Marne,94500,La Rôtissoire - Poulet Grillé,142 Avenue du Général de Gaulle,oui,chicken,,https://www.google.com/maps/search/?api=1&query=La%20R%C3%B4tissoire%20-%20Poulet%20Grill%C3%A9%20Champigny-sur-Marne,48.8235041,2.4967299
+Champigny-sur-Marne,94500,Le Roi du Poulet,93 Rue de Sévigné,oui,chicken;portuguese,oui,https://www.google.com/maps/search/?api=1&query=Le%20Roi%20du%20Poulet%20Champigny-sur-Marne,48.8121565,2.537099
+Champigny-sur-Marne,94500,Master Poulet,63 Avenue de la République,,chicken,,https://www.google.com/maps/search/?api=1&query=Master%20Poulet%20Champigny-sur-Marne,48.8219208,2.510573
+Champigny-sur-Marne,94500,Naan Pizza,45bis Avenue de la République,oui,pizza;wings;chicken;sandwich;indian,,https://www.google.com/maps/search/?api=1&query=Naan%20Pizza%20Champigny-sur-Marne,48.8207928,2.5108477
+Champigny-sur-Marne,94500,Poulet Braisé,18 Avenue Roger Salengro,oui,chicken,oui,https://www.google.com/maps/search/?api=1&query=Poulet%20Brais%C3%A9%20Champigny-sur-Marne,48.8198022,2.4839866
+Champigny-sur-Marne,94500,Wing Spot,69 Avenue de Coeuilly,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Wing%20Spot%20Champigny-sur-Marne,48.8125237,2.5258577
+Choisy-le-Roi,94600,Chicken & Grill,14 Avenue Victor Hugo,oui,,oui,https://www.google.com/maps/search/?api=1&query=Chicken%20%26%20Grill%20Choisy-le-Roi,48.7671028,2.4159283
+Choisy-le-Roi,94600,choisy chicken,23 Avenue de Newburn,oui,,,https://www.google.com/maps/search/?api=1&query=choisy%20chicken%20Choisy-le-Roi,48.7552762,2.4118461
+Choisy-le-Roi,94600,Poulet Spot,3 Rue Louise Michel,,chicken,,https://www.google.com/maps/search/?api=1&query=Poulet%20Spot%20Choisy-le-Roi,48.7661018,2.4067444
+Choisy-le-Roi,94600,Pouletos Braisé,13 Rue Louise Michel,,chicken,,https://www.google.com/maps/search/?api=1&query=Pouletos%20Brais%C3%A9%20Choisy-le-Roi,48.7657121,2.4053972
+Créteil,94000,Chik’Chill,2219 Voie Communale Centre Cial Regional Ccr,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Chik%E2%80%99Chill%20Cr%C3%A9teil,48.7795583,2.4571518
+Créteil,94000,Farmer,8 Allée Parmentier,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Farmer%20Cr%C3%A9teil,48.7860887,2.444623
+Créteil,94000,Tasty Crousty,30 Avenue du Marechal Lyautey,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Tasty%20Crousty%20Cr%C3%A9teil,48.7893373,2.449781
+Fontenay-sous-Bois,94120,Chick'end Café,61 Avenue du Maréchal Joffre,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Chick%27end%20Caf%C3%A9%20Fontenay-sous-Bois,48.8529235,2.4839988
+Fontenay-sous-Bois,94120,Chicken Verdun,2 Rue Fabre d'Églantine,oui,sandwich,,https://www.google.com/maps/search/?api=1&query=Chicken%20Verdun%20Fontenay-sous-Bois,48.8539979,2.4694801
+Fontenay-sous-Bois,94120,L'Empereur du Poulet,1 Avenue Victor Hugo,oui,chicken,,https://www.google.com/maps/search/?api=1&query=L%27Empereur%20du%20Poulet%20Fontenay-sous-Bois,48.8538996,2.4698538
+Fontenay-sous-Bois,94120,Le Roi du Poulet,83 Avenue Victor Hugo,oui,chicken,oui,https://www.google.com/maps/search/?api=1&query=Le%20Roi%20du%20Poulet%20Fontenay-sous-Bois,48.857406,2.4710696
+Fontenay-sous-Bois,94120,Saveur du Mandé,19 Rue Émile Zola,,african;arab;chicken;friture;sausage,,https://www.google.com/maps/search/?api=1&query=Saveur%20du%20Mand%C3%A9%20Fontenay-sous-Bois,48.8573412,2.4709504
+Fresnes,94260,DFC,46 Avenue Paul Vaillant-couturier,oui,chicken,,https://www.google.com/maps/search/?api=1&query=DFC%20Fresnes,48.7603069,2.3179425
+Gentilly,94250,Chick'n Choc,30 Avenue Jean Jaurès,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Chick%27n%20Choc%20Gentilly,48.8128538,2.3513721
+Gentilly,94250,L'ange bokits,115 Avenue Raspail,oui,barbecue;chicken;local;regional;steak_house,,https://www.google.com/maps/search/?api=1&query=L%27ange%20bokits%20Gentilly,48.8088923,2.3427255
+Gentilly,94250,Pouletos Braisé,2 Rue Pierre Marcel,,chicken,,https://www.google.com/maps/search/?api=1&query=Pouletos%20Brais%C3%A9%20Gentilly,48.8164438,2.3377374
+Ivry-sur-Seine,94200,Au Poulet Braisé,89 Avenue Maurice Thorez,,chicken,oui,https://www.google.com/maps/search/?api=1&query=Au%20Poulet%20Brais%C3%A9%20Ivry-sur-Seine,48.8172259,2.3762735
+Ivry-sur-Seine,94200,Chicken Hawai,88 Boulevard Paul Vaillant Couturier,oui,,oui,https://www.google.com/maps/search/?api=1&query=Chicken%20Hawai%20Ivry-sur-Seine,48.8165129,2.3995896
+Ivry-sur-Seine,94200,Chicken Place,66 Avenue Pierre Semard,,sri_lankan;indian,,https://www.google.com/maps/search/?api=1&query=Chicken%20Place%20Ivry-sur-Seine,48.818106,2.3810588
+Ivry-sur-Seine,94200,Eat Chicken,69 Avenue Maurice Thorez,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Eat%20Chicken%20Ivry-sur-Seine,48.8182874,2.3752474
+Ivry-sur-Seine,94200,Master Poulet,2 Rue Mirabeau,,chicken,,https://www.google.com/maps/search/?api=1&query=Master%20Poulet%20Ivry-sur-Seine,48.817117,2.379405
+Ivry-sur-Seine,94200,O'Qik's,58 Avenue Maurice Thorez,,chicken;pizza,oui,https://www.google.com/maps/search/?api=1&query=O%27Qik%27s%20Ivry-sur-Seine,48.8170771,2.375971
+Ivry-sur-Seine,94200,Pollito,3 Rue Baudin,oui,fried_chicken,,https://www.google.com/maps/search/?api=1&query=Pollito%20Ivry-sur-Seine,48.817475,2.3738611
+Ivry-sur-Seine,94200,Pouletos Braisé,69 Boulevard Paul Vaillant Couturier,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Pouletos%20Brais%C3%A9%20Ivry-sur-Seine,48.8172567,2.3991374
+Ivry-sur-Seine,94200,Tasty Crispy,55 Rue Lénine,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Tasty%20Crispy%20Ivry-sur-Seine,48.8157967,2.3939262
+La Queue-en-Brie,94510,Pedro Poulet,24 Rue du Général de Gaulle,oui,regional,oui,https://www.google.com/maps/search/?api=1&query=Pedro%20Poulet%20La%20Queue-en-Brie,48.7801065,2.5762505
+Le Kremlin-Bicêtre,94270,Chicken Street,6 Rue du Général Leclerc,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Chicken%20Street%20Le%20Kremlin-Bic%C3%AAtre,48.8151292,2.3601961
+Le Kremlin-Bicêtre,94270,Chicken's King,64 Avenue de Fontainebleau,oui,,oui,https://www.google.com/maps/search/?api=1&query=Chicken%27s%20King%20Le%20Kremlin-Bic%C3%AAtre,48.8118832,2.3613932
+Le Kremlin-Bicêtre,94270,KFC,67 Avenue de Fontainebleau,oui,chicken,,https://www.google.com/maps/search/?api=1&query=KFC%20Le%20Kremlin-Bic%C3%AAtre,48.8112501,2.3623005
+Le Kremlin-Bicêtre,94270,Master Poulet,12 Avenue de Fontainebleau,,chicken,,https://www.google.com/maps/search/?api=1&query=Master%20Poulet%20Le%20Kremlin-Bic%C3%AAtre,48.815405,2.3603026
+Le Kremlin-Bicêtre,94270,Tasty Crousty,98 Avenue de Fontainebleau,,chicken;thai,oui,https://www.google.com/maps/search/?api=1&query=Tasty%20Crousty%20Le%20Kremlin-Bic%C3%AAtre,48.8100685,2.3619706
+Le Perreux-sur-Marne,94170,DFC,18 Avenue Ledru Rollin,,chicken,,https://www.google.com/maps/search/?api=1&query=DFC%20Le%20Perreux-sur-Marne,48.8389267,2.4957428
+Le Perreux-sur-Marne,94170,Prince du Poulet,196 Avenue du Maréchal Joffre,,chicken;portuguese,,https://www.google.com/maps/search/?api=1&query=Prince%20du%20Poulet%20Le%20Perreux-sur-Marne,48.8486083,2.5089451
+Le Plessis-Trévise,94420,100% crousti,6 Avenue du Général de Gaulle,,chicken,,https://www.google.com/maps/search/?api=1&query=100%25%20crousti%20Le%20Plessis-Tr%C3%A9vise,48.8099953,2.5735783
+Le Plessis-Trévise,94420,Rotisserie du Plessis,12 Avenue du Général Leclerc,,,,https://www.google.com/maps/search/?api=1&query=Rotisserie%20du%20Plessis%20Le%20Plessis-Tr%C3%A9vise,48.8102103,2.5705349
+Maisons-Alfort,94700,Ranch Chicken,2 Rue de Rome,,kebab,,https://www.google.com/maps/search/?api=1&query=Ranch%20Chicken%20Maisons-Alfort,48.7902802,2.4344506
+Saint-Mandé,94160,Crispy Soul,67 Avenue de Paris,oui,,,https://www.google.com/maps/search/?api=1&query=Crispy%20Soul%20Saint-Mand%C3%A9,48.8454226,2.4274974
+Saint-Maur-des-Fossés,94100,Le Coq Portugais,11 Place de Rimini,oui,portuguese,,https://www.google.com/maps/search/?api=1&query=Le%20Coq%20Portugais%20Saint-Maur-des-Foss%C3%A9s,48.7940104,2.4955541
+Saint-Maur-des-Fossés,94100,Poulets Almeida,4Bis Boulevard de Créteil,oui,portuguese,,https://www.google.com/maps/search/?api=1&query=Poulets%20Almeida%20Saint-Maur-des-Foss%C3%A9s,48.7994573,2.4717536
+Santeny,94440,Chink'n Korner,14 Route de Paris,,chicken,,https://www.google.com/maps/search/?api=1&query=Chink%27n%20Korner%20Santeny,48.7159174,2.5732062
+Thiais,94320,100% Crousti,130 Avenue de Versailles,oui,chicken,,https://www.google.com/maps/search/?api=1&query=100%25%20Crousti%20Thiais,48.7587544,2.3935821
+Villejuif,94800,AFC Chicken Burger,56 Rue Jean Jaurès,oui,,,https://www.google.com/maps/search/?api=1&query=AFC%20Chicken%20Burger%20Villejuif,48.7921563,2.366486
+Villejuif,94800,Chicken Amber,93 Rue Jean Jaurès,oui,,,https://www.google.com/maps/search/?api=1&query=Chicken%20Amber%20Villejuif,48.7919262,2.3666401
+Villejuif,94800,Chicken Spot,151 Rue de Chevilly,,,,https://www.google.com/maps/search/?api=1&query=Chicken%20Spot%20Villejuif,48.7797474,2.3554945
+Villejuif,94800,Chicken's House,8 Avenue de la République,oui,,,https://www.google.com/maps/search/?api=1&query=Chicken%27s%20House%20Villejuif,48.788631,2.3662544
+Villejuif,94800,DLC (Delicious Fried Chicken),31 Rue Jean Jaurès,oui,,,https://www.google.com/maps/search/?api=1&query=DLC%20%28Delicious%20Fried%20Chicken%29%20Villejuif,48.7952323,2.3664829
+Villejuif,94800,King Poulet,47 Avenue de la République,oui,chicken,,https://www.google.com/maps/search/?api=1&query=King%20Poulet%20Villejuif,48.7884253,2.3614243
+Villejuif,94800,Mak Chicken,23 Rue Henri Barbusse,oui,,,https://www.google.com/maps/search/?api=1&query=Mak%20Chicken%20Villejuif,48.8037208,2.3668607
+Villejuif,94800,Tast'n Chicken,171 Boulevard Maxime Gorki,oui,,,https://www.google.com/maps/search/?api=1&query=Tast%27n%20Chicken%20Villejuif,48.7876822,2.3682104
+Villeneuve-Saint-Georges,94190,Chicken Spot,85 Avenue du Président J. F. Kennedy,,chicken,,https://www.google.com/maps/search/?api=1&query=Chicken%20Spot%20Villeneuve-Saint-Georges,48.7355263,2.4652001
+Villeneuve-Saint-Georges,94190,Fast Fried Chicken,10 Rue Henri Leduc,,indian;chicken,,https://www.google.com/maps/search/?api=1&query=Fast%20Fried%20Chicken%20Villeneuve-Saint-Georges,48.7316483,2.4481141
+Villiers-sur-Marne,94350,1.2.3 Poulet,55bis Rue Jean Jaurès,oui,,,https://www.google.com/maps/search/?api=1&query=1.2.3%20Poulet%20Villiers-sur-Marne,48.8272002,2.5348578
+Villiers-sur-Marne,94350,O Saveurs Méditérannénnes,14 Rue Robert Schuman,,chicken,,https://www.google.com/maps/search/?api=1&query=O%20Saveurs%20M%C3%A9dit%C3%A9rann%C3%A9nnes%20Villiers-sur-Marne,48.822823,2.5431003
+Vitry-sur-Seine,94400,Allô Poulet,115 Avenue Paul Vaillant Couturier,oui,,,https://www.google.com/maps/search/?api=1&query=All%C3%B4%20Poulet%20Vitry-sur-Seine,48.7940397,2.3965675
+Vitry-sur-Seine,94400,Chick Spot,44 Avenue Henri Barbusse,oui,chicken,,https://www.google.com/maps/search/?api=1&query=Chick%20Spot%20Vitry-sur-Seine,48.7928725,2.3894502
+Vitry-sur-Seine,94400,Chicken Time,2 Avenue Anatole France,oui,,oui,https://www.google.com/maps/search/?api=1&query=Chicken%20Time%20Vitry-sur-Seine,48.8012492,2.4025744
+Vitry-sur-Seine,94400,Chicken's Time,79 Boulevard de Stalingrad,,,,https://www.google.com/maps/search/?api=1&query=Chicken%27s%20Time%20Vitry-sur-Seine,48.7986466,2.3813058
