@@ -25,4 +25,5 @@ les demander à la personne qui dirige avant tout calcul pro.
 - Hors Paris 13e et au-delà de 10 km : minimum de commande 15 €.
 - Promo site : 2 tiramisus achetés = 1 boisson offerte.
 - Pro : espace pro sur le site (prix pro, devis en ligne), compte prépayé de 500 €.
-- Clients pro actuels connus : My French Factory, My French Cantine.
+- Clients pro : 9 restaurants en décembre 2026 (dont My French Factory et
+  My French Cantine). Objectif 2027 : gagner davantage de restaurants.
