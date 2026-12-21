@@ -125,8 +125,59 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--g
 .timeline .txt { white-space: pre-wrap; font-size: .9rem; margin-top: 2px; }
 .wrap > *, .fiche-grid > * { min-width: 0; }
 
+.tabs { display: flex; gap: 4px; background: var(--soft); border-radius: 999px; padding: 4px; }
+.tabs a { padding: 7px 14px; border-radius: 999px; text-decoration: none; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.tabs a.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+.kpi.good { background: #e8f5e9; }
+.kpi.good .val { color: var(--ok); }
+.alert-card { background: #fdf3f2; }
+.stock-alert { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-decoration: none; }
+.stock-alert .muted { margin-left: auto; }
+.pill.ok { background: #e8f5e9; color: var(--ok); }
+
+.month-nav { display: flex; align-items: center; gap: 10px; }
+.month-nav strong { min-width: 130px; text-align: center; }
+.renta-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.renta-group { border: 1.5px solid var(--line); border-radius: var(--radius); padding: 12px 14px 14px; margin: 0; display: grid; gap: 10px; align-content: start; }
+.renta-group legend { font-family: var(--font-serif), serif; font-weight: 700; padding: 0 6px; }
+.renta-group > .btn { justify-self: start; }
+.hint { justify-self: start; border: 0; background: none; padding: 0; font: 600 .76rem var(--font-sans), sans-serif; color: var(--gold); text-decoration: underline; cursor: pointer; text-align: left; }
+.table-scroll { overflow-x: auto; }
+.renta-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.renta-table th, .renta-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.renta-table th:first-child, .renta-table td:first-child { text-align: left; }
+.renta-table th { font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--gold); }
+.renta-table tr.current td { background: var(--soft); font-weight: 600; }
+.renta-table tfoot td { font-weight: 700; border-bottom: 0; }
+.renta-table .pos { color: var(--ok); }
+.renta-table .neg { color: var(--danger); }
+
+.stock-list { display: grid; gap: 6px; }
+.stock-row { display: grid; grid-template-columns: minmax(160px, 2fr) 170px 110px 110px auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: var(--soft); }
+.stock-row.bas { background: #fff6e8; }
+.stock-row.rupture { background: #fdecea; }
+.stock-head { background: none; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--gold); padding-block: 0; }
+.stock-name { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.stepper { display: grid; grid-template-columns: 34px 1fr 34px; gap: 4px; align-items: center; }
+.stepper > button { height: 34px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-size: 1.1rem; cursor: pointer; }
+.num-cell { position: relative; display: block; }
+.num-cell input { padding: 7px 10px; text-align: right; }
+.num-cell.has-suffix input { padding-right: 28px; }
+.num-cell .cap { display: none; }
+.num-cell .suffix { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: .72rem; color: var(--muted); pointer-events: none; max-width: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 @media (max-width: 640px) {
-  .topnav { padding: 10px 14px; }
+  .topnav { padding: 10px 14px; flex-wrap: wrap; }
+  .tabs { order: 3; width: 100%; justify-content: space-between; }
+  .tabs a { flex: 1; text-align: center; padding: 7px 6px; }
+  .stock-head { display: none; }
+  .num-cell .cap { display: block; font-size: .68rem; font-weight: 700; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
+  .num-cell .suffix { top: auto; bottom: 9px; transform: none; }
+  .stock-row { grid-template-columns: 1fr 1fr; }
+  .stock-name { grid-column: 1 / -1; }
+  .stepper { grid-column: 1 / -1; }
+  .stock-row > .linkbtn { justify-self: end; grid-column: 2; }
   .topnav .btn { padding: 8px 12px; font-size: .8rem; }
   .brand small { display: none; }
   h1 { font-size: 1.4rem; }

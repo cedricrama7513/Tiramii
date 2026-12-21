@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Montserrat, Playfair_Display } from "next/font/google";
+import NavTabs from "@/components/NavTabs";
 import "./globals.css";
 
 const sans = Montserrat({ variable: "--font-sans", subsets: ["latin"] });
@@ -24,8 +25,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               Casa Dessert <small>CRM</small>
             </span>
           </Link>
+          <NavTabs />
           <Link href="/contacts/nouveau" className="btn primary">
-            + Nouveau contact
+            + Contact
           </Link>
         </header>
         <main className="wrap">{children}</main>

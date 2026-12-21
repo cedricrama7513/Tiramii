@@ -2,6 +2,7 @@ import Link from "next/link";
 import Board from "@/components/Board";
 import { OBJECTIF_CLIENTS, dateFr, euros, margeMensuelle, todayParis } from "@/lib/constants";
 import { listContacts } from "@/lib/contacts";
+import { countARacheter } from "@/lib/stock";
 
 function addDays(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -10,7 +11,7 @@ function addDays(iso: string, days: number): string {
 }
 
 export default async function Home() {
-  const contacts = await listContacts();
+  const [contacts, aRacheter] = await Promise.all([listContacts(), countARacheter()]);
   const today = todayParis();
   const inAWeek = addDays(today, 7);
 
@@ -69,6 +70,13 @@ export default async function Home() {
           <div className="sub">aujourd&apos;hui ou en retard</div>
         </div>
       </section>
+
+      {aRacheter > 0 && (
+        <Link href="/stock" className="card alert-card stock-alert">
+          🛒 <strong>{aRacheter} ingrédient{aRacheter > 1 ? "s" : ""} à racheter</strong>
+          <span className="muted small">voir le stock →</span>
+        </Link>
+      )}
 
       <section className="card">
         <div className="section-head">
