@@ -10,7 +10,7 @@ export default async function Rentabilite({ searchParams }: PageProps<"/rentabil
   const { mois: brut } = await searchParams;
   const mois = isMois(brut) ? brut : todayParis().slice(0, 7);
   const annee = Number(mois.slice(0, 4));
-  const [lignes, precedent, estimation] = await Promise.all([getAnnee(annee), getMois(moisDecale(mois, -1)), estimationClients()]);
+  const [lignes, precedent, estimation] = await Promise.all([getAnnee(annee), getMois(moisDecale(mois, -1)), estimationClients(mois)]);
   const courant = lignes.find((l) => l.mois === mois) ?? moisVide(mois);
 
   const parMois = MOIS_NOMS.map((nom, i) => {

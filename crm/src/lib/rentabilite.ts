@@ -37,15 +37,22 @@ export async function saveMois(mois: string, values: Record<RentaKey, number>): 
   );
 }
 
-/** What the CRM client sheets imply for a month: restaurant revenue and its ingredient cost. */
-export async function estimationClients(): Promise<{ ca: number; cout: number; renseignes: number }> {
-  const rows = await sql<{ ca: number; cout: number; renseignes: number }>(
+/** Restaurant revenue for a month and its ingredient cost (from each client's margin): the per-restaurant entries when the month has any, the client sheets otherwise. */
+export async function estimationClients(mois: string): Promise<{ ca: number; cout: number; source: "saisie" | "fiches" }> {
+  const saisie = await sql<{ ca: number; cout: number; n: number }>(
+    `select coalesce(sum(x.montant), 0)::float8 as ca,
+            coalesce(sum(x.montant * (100 - c.marge_pct) / 100), 0)::float8 as cout,
+            count(*)::int as n
+     from ca_clients x join contacts c on c.id = x.contact_id where x.mois = $1`,
+    [mois],
+  );
+  if (saisie[0].n > 0) return { ca: saisie[0].ca, cout: saisie[0].cout, source: "saisie" };
+  const fiches = await sql<{ ca: number; cout: number }>(
     `select coalesce(sum(ca_mensuel), 0)::float8 as ca,
-            coalesce(sum(ca_mensuel * (100 - marge_pct) / 100), 0)::float8 as cout,
-            count(ca_mensuel)::int as renseignes
+            coalesce(sum(ca_mensuel * (100 - marge_pct) / 100), 0)::float8 as cout
      from contacts where statut = 'Client'`,
   );
-  return rows[0];
+  return { ...fiches[0], source: "fiches" };
 }
 
 export async function getPeriode(debut: string, fin: string): Promise<RentaMois[]> {

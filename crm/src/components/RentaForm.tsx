@@ -8,7 +8,7 @@ import { CHARGES_FIXES, RENTA_GROUPS, RENTA_KEYS, calculer, lireMontant, moisLab
 type Props = {
   initial: RentaMois;
   precedent: RentaMois | null;
-  estimation: { ca: number; cout: number; renseignes: number };
+  estimation: { ca: number; cout: number; source: "saisie" | "fiches" };
 };
 
 const enTexte = (n: number) => (n ? String(n).replace(".", ",") : "");
@@ -104,7 +104,7 @@ export default function RentaForm({ initial, precedent, estimation }: Props) {
                   <input id={c.key} value={f[c.key]} onChange={(e) => set(c.key, e.target.value)} inputMode="decimal" placeholder="0" />
                   {c.key === "ca_restos" && estimation.ca > 0 && (
                     <button type="button" className="hint" onClick={() => set("ca_restos", arrondi(estimation.ca))}>
-                      Reprendre le CA des fiches clients : {euros(estimation.ca)}
+                      {estimation.source === "saisie" ? "Reprendre le CA saisi par restaurant" : "Reprendre le CA des fiches clients"} : {euros(estimation.ca)}
                     </button>
                   )}
                   {c.key === "cout_matieres" && estimation.cout > 0 && (

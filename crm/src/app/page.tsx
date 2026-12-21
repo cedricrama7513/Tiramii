@@ -74,7 +74,7 @@ export default async function Dashboard() {
       <div className="page-head">
         <div>
           <h1>Tableau de bord</h1>
-          <p className="muted small">
+          <p className="muted small date">
             {new Date(`${today}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
           </p>
         </div>

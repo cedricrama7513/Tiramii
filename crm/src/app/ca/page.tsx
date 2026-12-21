@@ -1,184 +1,200 @@
 import Link from "next/link";
-import { OBJECTIF_CLIENTS, euros, margeMensuelle, todayParis } from "@/lib/constants";
+import CaSaisie, { type LigneSaisie } from "@/components/CaSaisie";
+import { euros, todayParis } from "@/lib/constants";
+import { getCaPeriode } from "@/lib/ca";
 import { listContacts } from "@/lib/contacts";
-import { getAnnee } from "@/lib/rentabilite";
-import { MOIS_NOMS, calculer } from "@/lib/renta-fields";
+import { MOIS_NOMS, isMois, moisDecale, moisLabel } from "@/lib/renta-fields";
 
-export const metadata = { title: "Chiffre d'affaires · CRM Casa Dessert" };
+export const metadata = { title: "CA par restaurant · CRM Casa Dessert" };
 
 const pct = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0);
 
-export default async function ChiffreAffaires({ searchParams }: PageProps<"/ca">) {
-  const { annee: brut } = await searchParams;
-  const anneeCourante = Number(todayParis().slice(0, 4));
-  const annee = typeof brut === "string" && /^\d{4}$/.test(brut) ? Number(brut) : anneeCourante;
-  const [lignes, contacts] = await Promise.all([getAnnee(annee), listContacts()]);
+export default async function CaParRestaurant({ searchParams }: PageProps<"/ca">) {
+  const { mois: brut } = await searchParams;
+  const mois = isMois(brut) ? brut : todayParis().slice(0, 7);
+  const moisPrec = moisDecale(mois, -1);
+  const annee = mois.slice(0, 4);
+  const [contacts, lignes] = await Promise.all([listContacts(), getCaPeriode(moisDecale(`${annee}-01`, -1), `${annee}-12`)]);
 
-  const mois = MOIS_NOMS.map((nom, i) => {
-    const ym = `${annee}-${String(i + 1).padStart(2, "0")}`;
-    const l = lignes.find((x) => x.mois === ym);
-    return { ym, nom, l, ca: l ? calculer(l).ca : 0, benefice: l ? calculer(l).benefice : 0 };
-  });
-  const saisis = mois.filter((m) => m.l);
-  const caAnnee = saisis.reduce((s, m) => s + m.ca, 0);
-  const beneficeAnnee = saisis.reduce((s, m) => s + m.benefice, 0);
-  const moyenne = saisis.length ? caAnnee / saisis.length : 0;
-  const meilleur = saisis.reduce<(typeof mois)[number] | null>((b, m) => (!b || m.ca > b.ca ? m : b), null);
-  const maxMois = Math.max(1, ...mois.map((m) => m.ca));
+  const montant = (id: number, m: string) => lignes.find((l) => l.contact_id === id && l.mois === m)?.montant ?? null;
+  const moisAnnee = MOIS_NOMS.map((nom, i) => ({ nom, ym: `${annee}-${String(i + 1).padStart(2, "0")}` }));
+  const dansAnnee = lignes.filter((l) => l.mois.startsWith(annee));
 
-  const canaux = [
-    { key: "restos", label: "Restaurants", total: saisis.reduce((s, m) => s + m.l!.ca_restos, 0), cls: "c1" },
-    { key: "particuliers", label: "Particuliers (site)", total: saisis.reduce((s, m) => s + m.l!.ca_particuliers, 0), cls: "c2" },
-    { key: "autre", label: "Autre", total: saisis.reduce((s, m) => s + m.l!.ca_autre, 0), cls: "c3" },
-  ];
+  const saisie: LigneSaisie[] = contacts
+    .filter((c) => c.statut === "Client" || montant(c.id, mois) != null)
+    .map((c) => ({ id: c.id, nom: c.nom, enseigne: c.enseigne, montant: montant(c.id, mois), precedent: montant(c.id, moisPrec) }));
 
-  const clients = contacts.filter((c) => c.statut === "Client").sort((a, b) => (b.ca_mensuel ?? -1) - (a.ca_mensuel ?? -1));
-  const caClients = clients.reduce((s, c) => s + (c.ca_mensuel ?? 0), 0);
-  const renseignes = clients.filter((c) => c.ca_mensuel != null);
-  const moyenneClient = renseignes.length ? caClients / renseignes.length : 0;
-  const chicken = clients.filter((c) => c.enseigne === "Chicken Spot").reduce((s, c) => s + (c.ca_mensuel ?? 0), 0);
-  const maxClient = Math.max(1, ...clients.map((c) => c.ca_mensuel ?? 0));
+  const totalMois = saisie.reduce((s, l) => s + (l.montant ?? 0), 0);
+  const totalPrec = lignes.filter((l) => l.mois === moisPrec).reduce((s, l) => s + l.montant, 0);
+  const factures = saisie.filter((l) => (l.montant ?? 0) > 0).length;
+  const clientsActifs = contacts.filter((c) => c.statut === "Client").length;
+  const totalAnnee = dansAnnee.reduce((s, l) => s + l.montant, 0);
+
+  const parResto = contacts
+    .map((c) => {
+      const lignesC = dansAnnee.filter((l) => l.contact_id === c.id);
+      const total = lignesC.reduce((s, l) => s + l.montant, 0);
+      return { c, total, nbMois: lignesC.length, parMois: moisAnnee.map((m) => montant(c.id, m.ym)) };
+    })
+    .filter((r) => r.nbMois > 0 || r.c.statut === "Client")
+    .sort((a, b) => b.total - a.total);
+  const maxResto = Math.max(1, ...parResto.map((r) => r.total));
+  const chicken = parResto.filter((r) => r.c.enseigne === "Chicken Spot").reduce((s, r) => s + r.total, 0);
+  const totauxMois = moisAnnee.map((m) => dansAnnee.filter((l) => l.mois === m.ym).reduce((s, l) => s + l.montant, 0));
+  const evol = totalPrec > 0 ? Math.round(((totalMois - totalPrec) / totalPrec) * 100) : null;
+  const nomMois = moisLabel(mois).split(" ")[0].toLowerCase();
 
   return (
     <>
-      <div className="section-head" style={{ marginBottom: 0 }}>
-        <h1>Chiffre d&apos;affaires</h1>
+      <div className="page-head">
+        <div>
+          <h1>CA par restaurant</h1>
+          <p className="muted small">ce que chaque client te rapporte, mois par mois</p>
+        </div>
         <div className="month-nav">
-          <Link className="btn small" href={`/ca?annee=${annee - 1}`} aria-label="Année précédente">
+          <Link className="btn small" href={`/ca?mois=${moisPrec}`} aria-label="Mois précédent">
             ‹
           </Link>
-          <strong>{annee}</strong>
-          <Link className="btn small" href={`/ca?annee=${annee + 1}`} aria-label="Année suivante">
+          <strong>{moisLabel(mois)}</strong>
+          <Link className="btn small" href={`/ca?mois=${moisDecale(mois, 1)}`} aria-label="Mois suivant">
             ›
           </Link>
         </div>
       </div>
 
-      <section className="kpis">
-        <div className="kpi">
-          <div className="lbl">CA {annee}</div>
-          <div className="val">{euros(caAnnee)}</div>
-          <div className="sub">
-            {saisis.length} mois saisi{saisis.length > 1 ? "s" : ""} · bénéfice {euros(beneficeAnnee)}
-          </div>
-        </div>
-        <div className="kpi">
-          <div className="lbl">CA moyen / mois</div>
-          <div className="val">{euros(moyenne)}</div>
-          <div className="sub">{meilleur ? `meilleur mois : ${meilleur.nom.toLowerCase()} (${euros(meilleur.ca)})` : "aucun mois saisi"}</div>
-        </div>
-        <div className="kpi">
-          <div className="lbl">CA restos actuel</div>
-          <div className="val">{euros(caClients)} / mois</div>
-          <div className="sub">
-            soit {euros(caClients * 12)} / an · {renseignes.length} / {clients.length} fiches renseignées
-          </div>
-        </div>
-        <div className={`kpi${pct(chicken, caClients) >= 50 ? " alert" : ""}`}>
-          <div className="lbl">Dépendance Chicken Spot</div>
-          <div className="val">{pct(chicken, caClients)} %</div>
-          <div className="sub">du CA restos · {euros(chicken)} / mois</div>
-        </div>
-      </section>
-
-      <section className="card">
-        <div className="section-head">
-          <h2>CA par mois</h2>
-          <div className="legend">
-            {canaux.map((c) => (
-              <span key={c.key}>
-                <i className={c.cls} /> {c.label}
+      <section className="dash-kpis">
+        <div className="stat">
+          <span className="stat-lbl">CA restos de {nomMois}</span>
+          <span className="stat-val">{euros(totalMois)}</span>
+          <span className="stat-sub">
+            {evol != null ? (
+              <span className={evol >= 0 ? "up" : "down"}>
+                {evol >= 0 ? "▲" : "▼"} {Math.abs(evol)} % <span className="muted">vs mois dernier</span>
               </span>
-            ))}
-          </div>
+            ) : (
+              <span className="muted">pas de mois précédent saisi</span>
+            )}
+          </span>
         </div>
-        {saisis.length === 0 ? (
-          <p className="muted small">
-            Aucun mois saisi pour {annee}. Le CA se remplit depuis la page <Link href="/rentabilite">Rentabilité</Link>.
-          </p>
-        ) : (
-          <div className="bars">
-            {mois.map((m) => (
-              <Link key={m.ym} href={`/rentabilite?mois=${m.ym}`} className="bar" title={`${m.nom} : ${euros(m.ca)}`}>
-                <span className="bar-val">{m.ca ? euros(m.ca) : ""}</span>
-                <span className="bar-stack" style={{ height: `${(m.ca / maxMois) * 100}%` }}>
-                  {m.l && (
-                    <>
-                      <i className="c3" style={{ flexGrow: m.l.ca_autre }} />
-                      <i className="c2" style={{ flexGrow: m.l.ca_particuliers }} />
-                      <i className="c1" style={{ flexGrow: m.l.ca_restos }} />
-                    </>
-                  )}
-                </span>
-                <span className="bar-lbl">{m.nom.slice(0, 3)}</span>
-              </Link>
-            ))}
-          </div>
-        )}
+        <div className="stat">
+          <span className="stat-lbl">Restos facturés</span>
+          <span className="stat-val">
+            {factures}
+            <small> / {clientsActifs}</small>
+          </span>
+          <span className="stat-sub muted">{factures ? `${euros(totalMois / factures)} en moyenne par resto` : "aucun montant saisi"}</span>
+        </div>
+        <div className="stat">
+          <span className="stat-lbl">CA restos {annee}</span>
+          <span className="stat-val">{euros(totalAnnee)}</span>
+          <span className="stat-sub muted">{parResto.filter((r) => r.total > 0).length} restaurants ont commandé</span>
+        </div>
+        <div className={`stat${pct(chicken, totalAnnee) >= 50 ? " warn" : ""}`}>
+          <span className="stat-lbl">Part Chicken Spot</span>
+          <span className="stat-val">{pct(chicken, totalAnnee)} %</span>
+          <span className="stat-sub muted">du CA restos {annee} · {euros(chicken)}</span>
+        </div>
       </section>
 
       <div className="ca-grid">
         <section className="card">
           <div className="section-head">
-            <h2>Répartition {annee}</h2>
+            <h2>Saisie de {nomMois}</h2>
           </div>
-          <div className="split">
-            {canaux.map((c) => (
-              <div key={c.key} className="split-row">
-                <div className="split-head">
-                  <span>
-                    <i className={c.cls} /> {c.label}
-                  </span>
-                  <strong>
-                    {euros(c.total)} <span className="muted small">· {pct(c.total, caAnnee)} %</span>
-                  </strong>
-                </div>
-                <div className="progress">
-                  <span className={c.cls} style={{ width: `${pct(c.total, caAnnee)}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="objectif">
-            <h3>Objectif {OBJECTIF_CLIENTS} restaurants</h3>
-            {moyenneClient > 0 ? (
-              <p className="small">
-                Avec {euros(moyenneClient)} par client et par mois, {OBJECTIF_CLIENTS} restos ={" "}
-                <strong>{euros(moyenneClient * OBJECTIF_CLIENTS)} / mois</strong>, soit {euros(moyenneClient * OBJECTIF_CLIENTS * 12)} / an.
-                Il manque {Math.max(0, OBJECTIF_CLIENTS - clients.length)} clients.
-              </p>
-            ) : (
-              <p className="muted small">Renseignez le CA mensuel sur les fiches clients pour voir la projection.</p>
-            )}
-          </div>
+          <CaSaisie key={mois} mois={mois} moisPrecedent={moisPrec} lignes={saisie} />
         </section>
 
         <section className="card">
           <div className="section-head">
-            <h2>CA par client</h2>
-            <span className="muted small">d&apos;après les fiches, par mois</span>
+            <div>
+              <h2>Classement {annee}</h2>
+              <p className="muted small">total de l&apos;année par restaurant</p>
+            </div>
           </div>
-          <div className="split">
-            {clients.map((c) => (
-              <Link key={c.id} href={`/contacts/${c.id}`} className="split-row client-row">
-                <div className="split-head">
-                  <span>
-                    {c.nom}
-                    {c.enseigne === "Chicken Spot" && <span className="pill cs">CS</span>}
-                  </span>
-                  <strong>
-                    {c.ca_mensuel != null ? euros(c.ca_mensuel) : <span className="muted small">à renseigner</span>}
-                    {c.ca_mensuel != null && <span className="muted small"> · marge {euros(margeMensuelle(c))}</span>}
-                  </strong>
-                </div>
-                <div className="progress">
-                  <span style={{ width: `${((c.ca_mensuel ?? 0) / maxClient) * 100}%` }} />
-                </div>
-              </Link>
-            ))}
-          </div>
+          {totalAnnee === 0 ? (
+            <p className="empty">Le classement apparaît dès le premier mois saisi.</p>
+          ) : (
+            <ol className="top">
+              {parResto
+                .filter((r) => r.total > 0)
+                .map((r, i) => (
+                  <li key={r.c.id}>
+                    <Link href={`/contacts/${r.c.id}`}>
+                      <span className="rank">{i + 1}</span>
+                      <span className="top-main">
+                        <span className="top-head">
+                          <span>
+                            {r.c.nom}
+                            {r.c.enseigne === "Chicken Spot" && <span className="pill cs">CS</span>}
+                          </span>
+                          <strong>{euros(r.total)}</strong>
+                        </span>
+                        <span className="progress">
+                          <span style={{ width: `${(r.total / maxResto) * 100}%` }} />
+                        </span>
+                        <span className="muted small">
+                          {pct(r.total, totalAnnee)} % du CA · {euros(r.total / r.nbMois)} / mois en moyenne
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+            </ol>
+          )}
         </section>
       </div>
+
+      <section className="card">
+        <div className="section-head">
+          <div>
+            <h2>Tableau {annee}</h2>
+            <p className="muted small">restaurants × mois · cliquez un mois pour le saisir</p>
+          </div>
+        </div>
+        <div className="table-scroll">
+          <table className="renta-table grid-table">
+            <thead>
+              <tr>
+                <th>Restaurant</th>
+                {moisAnnee.map((m) => (
+                  <th key={m.ym} className={m.ym === mois ? "current" : undefined}>
+                    <Link href={`/ca?mois=${m.ym}`}>{m.nom.slice(0, 3)}</Link>
+                  </th>
+                ))}
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {parResto.map((r) => (
+                <tr key={r.c.id}>
+                  <td>
+                    <Link href={`/contacts/${r.c.id}`}>{r.c.nom}</Link>
+                  </td>
+                  {r.parMois.map((v, i) => (
+                    <td key={i} className={moisAnnee[i].ym === mois ? "current" : undefined}>
+                      {v != null ? Math.round(v).toLocaleString("fr-FR") : <span className="muted">·</span>}
+                    </td>
+                  ))}
+                  <td>
+                    <strong>{euros(r.total)}</strong>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Total</td>
+                {totauxMois.map((t, i) => (
+                  <td key={i} className={moisAnnee[i].ym === mois ? "current" : undefined}>
+                    {t ? Math.round(t).toLocaleString("fr-FR") : "·"}
+                  </td>
+                ))}
+                <td>{euros(totalAnnee)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
     </>
   );
 }

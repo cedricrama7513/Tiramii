@@ -3,14 +3,17 @@ import { notFound } from "next/navigation";
 import ContactForm from "@/components/ContactForm";
 import Journal from "@/components/Journal";
 import { dateFr, euros, margeMensuelle, pctFr, telUrl, todayParis, wazeUrl } from "@/lib/constants";
+import { getCaContact } from "@/lib/ca";
 import { getContact, listInteractions } from "@/lib/contacts";
+import { moisLabel } from "@/lib/renta-fields";
 
 export default async function ContactPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^\d{1,9}$/.test(id)) notFound();
   const contact = await getContact(Number(id));
   if (!contact) notFound();
-  const entries = await listInteractions(contact.id);
+  const [entries, historique] = await Promise.all([listInteractions(contact.id), getCaContact(contact.id, 6)]);
+  const maxHisto = Math.max(1, ...historique.map((h) => h.montant));
   const tel = telUrl(contact.telephone);
   const waze = wazeUrl(contact);
 
@@ -43,7 +46,34 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
       </div>
       <div className="fiche-grid">
         <ContactForm key={`${contact.id}-${contact.statut}-${contact.prochaine_relance}`} contact={contact} />
-        <Journal contactId={contact.id} entries={entries} today={todayParis()} />
+        <div className="side-col">
+          {(historique.length > 0 || contact.statut === "Client") && (
+            <section className="card">
+              <div className="section-head">
+                <h2>CA des derniers mois</h2>
+                <Link href="/ca" className="link-more">
+                  Saisir →
+                </Link>
+              </div>
+              {historique.length === 0 ? (
+                <p className="empty">Aucun mois saisi. Le CA se saisit dans la page CA.</p>
+              ) : (
+                <ul className="histo">
+                  {historique.map((h) => (
+                    <li key={h.mois}>
+                      <span className="muted small">{moisLabel(h.mois)}</span>
+                      <span className="progress">
+                        <span style={{ width: `${(h.montant / maxHisto) * 100}%` }} />
+                      </span>
+                      <strong>{euros(h.montant)}</strong>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+          <Journal contactId={contact.id} entries={entries} today={todayParis()} />
+        </div>
       </div>
     </>
   );
