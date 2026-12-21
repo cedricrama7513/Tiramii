@@ -76,6 +76,7 @@ jobs:
             **/.cursor/**
             **/a-telecharger/**
             **/tools/**
+            crm/**
             **/.env
             **/.env.*
             config/config.php
@@ -107,6 +108,7 @@ jobs:
             --exclude=.cursor
             --exclude=a-telecharger
             --exclude=tools
+            --exclude=crm
             --exclude=config/config.php
             --exclude=*.local.php
             --exclude=sync-from-github.php
