@@ -4,6 +4,95 @@
  */
 declare(strict_types=1);
 
+const TIRAMII_PRO_KNOWN_CLIENTS = [
+    'Chicken Spot Alfortville',
+    'Chicken Spot Fresnes',
+    'Chicken Spot Ivry-sur-Seine',
+    'Chicken Spot Paris 15e',
+    'Chicken Spot Villejuif',
+    "L'épicerie",
+    'My French factory',
+    'My french Cantine',
+    'Snack Mania',
+];
+
+const TIRAMII_PRO_OBJECTIF_RESTAURANTS = 50;
+
+/**
+ * Noms proposés dans la saisie du CA : clients connus + noms déjà en base.
+ *
+ * @param list<string> $dbNames
+ * @return list<string>
+ */
+function tiramii_pro_client_suggestions(array $dbNames): array
+{
+    $set = [];
+    foreach (array_merge(TIRAMII_PRO_KNOWN_CLIENTS, $dbNames) as $n) {
+        $n = trim((string) $n);
+        if ($n !== '') {
+            $set[mb_strtolower($n)] ??= $n;
+        }
+    }
+    $names = array_values($set);
+    sort($names, SORT_STRING | SORT_FLAG_CASE);
+
+    return $names;
+}
+
+/**
+ * Tableau annuel clients × mois à partir des lignes SQL (restaurant_name, m, total_eur).
+ *
+ * @param list<array<string, mixed>> $rows
+ * @return array{
+ *   clients: array<string, list<float>>,
+ *   clientTotals: array<string, float>,
+ *   monthTotals: list<float>,
+ *   total: float,
+ *   chickenSpotTotal: float,
+ *   chickenSpotShare: float
+ * }
+ */
+function tiramii_pro_ca_year_grid(array $rows): array
+{
+    $clients = [];
+    $monthTotals = array_fill(0, 12, 0.0);
+    foreach ($rows as $r) {
+        $name = trim((string) ($r['restaurant_name'] ?? ''));
+        $m = (int) ($r['m'] ?? 0);
+        if ($name === '' || $m < 1 || $m > 12) {
+            continue;
+        }
+        $amount = round((float) ($r['total_eur'] ?? 0), 2);
+        $clients[$name] ??= array_fill(0, 12, 0.0);
+        $clients[$name][$m - 1] += $amount;
+        $monthTotals[$m - 1] += $amount;
+    }
+
+    $clientTotals = array_map(static fn (array $months): float => round(array_sum($months), 2), $clients);
+    arsort($clientTotals);
+    $sorted = [];
+    foreach (array_keys($clientTotals) as $name) {
+        $sorted[$name] = $clients[$name];
+    }
+
+    $total = round(array_sum($monthTotals), 2);
+    $chicken = 0.0;
+    foreach ($clientTotals as $name => $t) {
+        if (str_starts_with(mb_strtolower($name), 'chicken spot')) {
+            $chicken += $t;
+        }
+    }
+
+    return [
+        'clients' => $sorted,
+        'clientTotals' => $clientTotals,
+        'monthTotals' => array_map(static fn (float $v): float => round($v, 2), $monthTotals),
+        'total' => $total,
+        'chickenSpotTotal' => round($chicken, 2),
+        'chickenSpotShare' => $total > 0 ? round($chicken / $total * 100, 1) : 0.0,
+    ];
+}
+
 /**
  * @return list<string>
  */
