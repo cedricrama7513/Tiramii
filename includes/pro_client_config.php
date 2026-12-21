@@ -94,6 +94,57 @@ function tiramii_pro_ca_year_grid(array $rows): array
 }
 
 /**
+ * Clients à relancer : comparaison du mois de référence (dernier mois complet) avec le précédent.
+ *
+ * @param array<string, list<float>> $clients
+ * @return list<array{name: string, type: string, before: float, after: float, change: float}>
+ */
+function tiramii_pro_ca_alerts(array $clients, int $refMonthIndex, float $dropThreshold = 0.2): array
+{
+    if ($refMonthIndex < 1 || $refMonthIndex > 11) {
+        return [];
+    }
+    $alerts = [];
+    foreach ($clients as $name => $months) {
+        $before = (float) ($months[$refMonthIndex - 1] ?? 0);
+        $after = (float) ($months[$refMonthIndex] ?? 0);
+        if ($before <= 0) {
+            continue;
+        }
+        $change = ($after - $before) / $before;
+        if ($after <= 0) {
+            $type = 'absent';
+        } elseif ($change <= -$dropThreshold) {
+            $type = 'baisse';
+        } else {
+            continue;
+        }
+        $alerts[] = [
+            'name' => (string) $name,
+            'type' => $type,
+            'before' => round($before, 2),
+            'after' => round($after, 2),
+            'change' => round($change * 100, 1),
+        ];
+    }
+    usort($alerts, static fn (array $a, array $b): int => $a['change'] <=> $b['change']);
+
+    return $alerts;
+}
+
+/**
+ * Dernier jour du mois (YYYY-MM) au format YYYY-MM-DD, ou null si invalide.
+ */
+function tiramii_pro_month_end_date(string $ym): ?string
+{
+    if (!preg_match('/^(\d{4})-(\d{2})$/', $ym, $m) || !checkdate((int) $m[2], 1, (int) $m[1])) {
+        return null;
+    }
+
+    return (new DateTimeImmutable($ym . '-01'))->modify('last day of this month')->format('Y-m-d');
+}
+
+/**
  * @return list<string>
  */
 function tiramii_pro_distinct_client_names(PDO $pdo): array
