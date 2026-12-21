@@ -25,5 +25,8 @@ les demander à la personne qui dirige avant tout calcul pro.
 - Hors Paris 13e et au-delà de 10 km : minimum de commande 15 €.
 - Promo site : 2 tiramisus achetés = 1 boisson offerte.
 - Pro : espace pro sur le site (prix pro, devis en ligne), compte prépayé de 500 €.
-- Clients pro : 9 restaurants en décembre 2026 (dont My French Factory et
-  My French Cantine). Objectif 2027 : gagner davantage de restaurants.
+- Clients pro : 9 en décembre 2026. Objectif 2027 : 50 restaurants et 2 gros comptes.
+  - Chicken Spot (5 restaurants, 1 seule enseigne = risque de dépendance) :
+    Paris 15e, Ivry-sur-Seine, Villejuif, Alfortville, Fresnes.
+  - Cantines / entreprises : My French Factory, My French Cantine.
+  - Autres : Snack Mania, L'épicerie.
