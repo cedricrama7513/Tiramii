@@ -76,7 +76,7 @@ export default function ContactForm({ contact }: { contact?: Contact }) {
     if (!contact || !confirm(`Supprimer ${contact.nom} et tout son journal ?`)) return;
     const res = await fetch(`/api/contacts/${contact.id}`, { method: "DELETE" });
     if (res.ok) {
-      router.push("/");
+      router.push("/restaurants");
       router.refresh();
     } else setMsg({ ok: false, text: "Suppression impossible." });
   }

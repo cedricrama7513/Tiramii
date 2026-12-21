@@ -47,3 +47,7 @@ export async function estimationClients(): Promise<{ ca: number; cout: number; r
   );
   return rows[0];
 }
+
+export async function getPeriode(debut: string, fin: string): Promise<RentaMois[]> {
+  return sql<RentaMois>(`${SELECT} where mois between $1 and $2 order by mois`, [debut, fin]);
+}

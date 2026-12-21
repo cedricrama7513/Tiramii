@@ -111,3 +111,14 @@ export async function addInteraction(contactId: number, type: string, texte: str
 export async function deleteInteraction(id: number): Promise<boolean> {
   return (await sql(`delete from interactions where id = $1 returning id`, [id])).length > 0;
 }
+
+export type Activite = Interaction & { nom: string };
+
+export async function listRecentInteractions(limit: number): Promise<Activite[]> {
+  return sql<Activite>(
+    `select i.id, i.contact_id, to_char(i.date, 'YYYY-MM-DD') as date, i.type, i.texte, c.nom
+     from interactions i join contacts c on c.id = i.contact_id
+     order by i.date desc, i.id desc limit $1`,
+    [limit],
+  );
+}

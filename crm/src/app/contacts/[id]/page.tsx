@@ -16,8 +16,8 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <Link href="/" className="muted small">
-        ← Retour au tableau
+      <Link href="/restaurants" className="muted small">
+        ← Restaurants
       </Link>
       <div className="fiche-head">
         <div>

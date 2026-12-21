@@ -18,11 +18,6 @@ export async function listIngredients(): Promise<Ingredient[]> {
   );
 }
 
-export async function countARacheter(): Promise<number> {
-  const rows = await sql<{ n: number }>(`select count(*)::int as n from ingredients where seuil > 0 and quantite <= seuil`);
-  return rows[0].n;
-}
-
 export function parseIngredient(body: unknown, requireNom: boolean): { ok: true; values: Record<string, unknown> } | { ok: false; error: string } {
   if (typeof body !== "object" || body === null) return { ok: false, error: "Données invalides." };
   const b = body as Record<string, unknown>;
@@ -72,4 +67,11 @@ export async function updateIngredient(id: number, values: Record<string, unknow
 
 export async function deleteIngredient(id: number): Promise<boolean> {
   return (await sql(`delete from ingredients where id = $1 returning id`, [id])).length > 0;
+}
+
+export async function listARacheter(): Promise<Ingredient[]> {
+  return sql<Ingredient>(
+    `select id, nom, unite, quantite::float8 as quantite, seuil::float8 as seuil, prix_unitaire::float8 as prix_unitaire
+     from ingredients where seuil > 0 and quantite <= seuil order by quantite / nullif(seuil, 0), nom`,
+  );
 }

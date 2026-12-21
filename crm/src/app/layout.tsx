@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import { Montserrat, Playfair_Display } from "next/font/google";
-import NavTabs from "@/components/NavTabs";
+import Sidebar from "@/components/Sidebar";
 import "./globals.css";
 
 const sans = Montserrat({ variable: "--font-sans", subsets: ["latin"] });
@@ -18,19 +17,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="fr" className={`${sans.variable} ${serif.variable}`}>
       <body>
-        <header className="topnav">
-          <Link href="/" className="brand">
-            <span className="logo">CD</span>
-            <span>
-              Casa Dessert <small>CRM</small>
-            </span>
-          </Link>
-          <NavTabs />
-          <Link href="/contacts/nouveau" className="btn primary">
-            + Contact
-          </Link>
-        </header>
-        <main className="wrap">{children}</main>
+        <div className="shell">
+          <Sidebar />
+          <main className="wrap">{children}</main>
+        </div>
       </body>
     </html>
   );

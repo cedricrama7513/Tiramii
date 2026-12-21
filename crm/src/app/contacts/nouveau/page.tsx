@@ -4,8 +4,8 @@ import ContactForm from "@/components/ContactForm";
 export default function NewContactPage() {
   return (
     <>
-      <Link href="/" className="muted small">
-        ← Retour au tableau
+      <Link href="/restaurants" className="muted small">
+        ← Restaurants
       </Link>
       <div style={{ maxWidth: 760 }}>
         <ContactForm />
