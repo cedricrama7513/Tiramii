@@ -362,6 +362,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_pro_ca'])) {
     }
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_pro_ca_bulk'])) {
+    if (empty($_SESSION['admin_ok'])) {
+        http_response_code(403);
+        $errors[] = 'Non authentifié.';
+    } elseif (!csrf_verify(csrf_token_from_request())) {
+        $errors[] = 'Jeton CSRF invalide.';
+    } else {
+        $bulkMonth = trim((string) ($_POST['pro_bulk_month'] ?? ''));
+        $bulkDate = tiramii_pro_month_end_date($bulkMonth);
+        $bulkNames = is_array($_POST['pro_bulk_name'] ?? null) ? $_POST['pro_bulk_name'] : [];
+        $bulkAmounts = is_array($_POST['pro_bulk_amount'] ?? null) ? $_POST['pro_bulk_amount'] : [];
+        $toInsert = [];
+        if ($bulkDate === null) {
+            $errors[] = 'Mois invalide.';
+        } else {
+            foreach ($bulkNames as $i => $bn) {
+                $bn = mb_substr(trim((string) $bn), 0, 255);
+                $raw = trim((string) ($bulkAmounts[$i] ?? ''));
+                if ($bn === '' || $raw === '') {
+                    continue;
+                }
+                $parsed = tiramii_pro_parse_amount_eur($raw);
+                if (!$parsed['ok']) {
+                    $errors[] = $bn . ' : ' . $parsed['message'];
+                    continue;
+                }
+                $toInsert[] = [$bn, $parsed['amount']];
+            }
+            if ($errors === [] && $toInsert === []) {
+                $errors[] = 'Aucun montant saisi.';
+            }
+        }
+        if ($errors === []) {
+            try {
+                $pdo->beginTransaction();
+                $ins = $pdo->prepare(
+                    'INSERT INTO pro_ca_entries (restaurant_name, amount_eur, ca_date, note, created_at)
+                     VALUES (?,?,?,?, NOW())'
+                );
+                foreach ($toInsert as [$bn, $amount]) {
+                    $ins->execute([$bn, $amount, $bulkDate, 'Saisie du mois ' . $bulkMonth]);
+                }
+                $pdo->commit();
+                $_SESSION['admin_flash_success'] = count($toInsert) . ' montant(s) enregistré(s) pour ' . $bulkMonth . '.';
+                header('Location: ' . tiramii_pro_admin_tab_url('') . '&ca_annee=' . substr($bulkMonth, 0, 4) . '#ca-annee');
+                exit;
+            } catch (Throwable) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                $errors[] = 'Impossible d’enregistrer (vérifiez que les tables « pro » existent).';
+            }
+        }
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_pro_ca'])) {
     if (empty($_SESSION['admin_ok'])) {
         http_response_code(403);
@@ -616,9 +672,14 @@ if ($loggedIn && $adminTab === 'livreur') {
 }
 
 $proCaEntries = [];
-$proCaSummaryByMonth = [];
 $proInvoices = [];
 $proInvoiceClientNames = [];
+$proCaYearRows = [];
+$proCaCurrentYear = (int) (new DateTimeImmutable('now', $adminTzParis))->format('Y');
+$proCaYear = isset($_GET['ca_annee']) ? (int) $_GET['ca_annee'] : $proCaCurrentYear;
+if ($proCaYear < 2020 || $proCaYear > $proCaCurrentYear + 1) {
+    $proCaYear = $proCaCurrentYear;
+}
 $proQuoteRequests = [];
 if ($loggedIn) {
     try {
@@ -632,16 +693,16 @@ if ($loggedIn) {
         $proCaEntries = [];
     }
     try {
-        $proCaSummaryByMonth = $pdo
-            ->query(
-                'SELECT DATE_FORMAT(ca_date, \'%Y-%m\') AS ym, restaurant_name, SUM(amount_eur) AS total_eur
-                 FROM pro_ca_entries
-                 GROUP BY ym, restaurant_name
-                 ORDER BY ym DESC, restaurant_name ASC'
-            )
-            ->fetchAll(PDO::FETCH_ASSOC);
+        $stCaYear = $pdo->prepare(
+            'SELECT restaurant_name, MONTH(ca_date) AS m, SUM(amount_eur) AS total_eur
+             FROM pro_ca_entries
+             WHERE YEAR(ca_date) = ?
+             GROUP BY restaurant_name, MONTH(ca_date)'
+        );
+        $stCaYear->execute([$proCaYear]);
+        $proCaYearRows = $stCaYear->fetchAll(PDO::FETCH_ASSOC);
     } catch (Throwable) {
-        $proCaSummaryByMonth = [];
+        $proCaYearRows = [];
     }
     try {
         $proInvoiceClientNames = tiramii_pro_distinct_client_names($pdo);
@@ -811,6 +872,44 @@ code{background:#f0ebe4;padding:2px 6px;border-radius:8px}
 .pro-month-total td{background:#f0ebe4;font-weight:600}
 .form-row-pro{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:700px){.form-row-pro{grid-template-columns:1fr}}
+.ca-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 6px}
+.ca-kpi{background:#f7f5f0;border-radius:16px;padding:14px 16px}
+.ca-kpi .lbl{font-size:.78rem;color:#6d665c}
+.ca-kpi .val{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:700;color:var(--vk);margin-top:4px}
+.ca-kpi .sub{font-size:.76rem;color:#6d665c;margin-top:4px}
+.ca-kpi.warn{background:#fdecea}
+.ca-kpi.warn .val{color:var(--danger)}
+.ca-progress{height:8px;background:#e5e0d6;border-radius:999px;margin-top:8px;overflow:hidden}
+.ca-progress span{display:block;height:100%;background:var(--vd)}
+.ca-year-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ca-grid-wrap{overflow-x:auto;margin-top:10px}
+.ca-grid{min-width:820px;font-size:.8rem}
+.ca-grid th,.ca-grid td{padding:7px 6px}
+.ca-grid td.zero{color:#c9c2b6}
+.ca-grid td.best{background:#eef6ee;font-weight:600}
+.ca-grid tfoot td{background:#f0ebe4;font-weight:700}
+.ca-grid .client{position:sticky;left:0;background:#fff;font-weight:600;white-space:nowrap}
+.ca-grid tfoot .client{background:#f0ebe4}
+.ca-up{color:var(--ok);font-weight:700}
+.ca-down{color:var(--danger);font-weight:700}
+.ca-chart{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;height:170px;align-items:end;margin:16px 0 6px;padding:10px 12px;background:#f7f5f0;border-radius:16px}
+.ca-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.ca-bar .bar{width:70%;max-width:42px;background:var(--v);border-radius:8px 8px 3px 3px;min-height:2px}
+.ca-bar.ref .bar{background:var(--vd)}
+.ca-bar .amt{font-size:.68rem;color:#6d665c;margin-bottom:4px;white-space:nowrap}
+.ca-bar .m{font-size:.7rem;color:#6d665c;margin-top:6px}
+.ca-alerts{background:#fff7e8;border:1px solid #f1dfb8;border-radius:16px;padding:12px 16px;margin:12px 0;font-size:.86rem}
+.ca-alerts ul{margin:8px 0 0;padding-left:0;list-style:none;display:grid;gap:6px}
+.ca-pill-absent{background:var(--danger);color:#fff}
+.ca-pill-baisse{background:#f0a23b;color:#fff}
+.ca-bulk{margin:12px 0;border:1px solid #e5e0d6;border-radius:16px;padding:12px 16px}
+.ca-bulk summary{cursor:pointer;font-weight:600;color:var(--vk)}
+.ca-bulk form{margin-top:12px}
+.ca-bulk select{width:100%;padding:10px 12px;border:1.5px solid #d8d0c4;border-radius:12px;font:inherit;background:#fff}
+.ca-bulk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 16px;margin:12px 0}
+.ca-bulk-row{display:grid;grid-template-columns:1fr 100px;align-items:center;gap:4px 10px;font-size:.86rem}
+.ca-bulk-row input[type=text]{padding:8px 10px;border-radius:10px}
+.ca-bulk-row small{grid-column:1 / -1;color:#9a9286;font-size:.74rem;min-height:0}
 .form-group-pro{margin-bottom:12px}
 .form-group-pro label{display:block;font-size:.78rem;font-weight:600;color:var(--vd);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
 .form-group-pro input,.form-group-pro textarea{width:100%;padding:10px 12px;border:1.5px solid #d8d0c4;border-radius:12px;font-size:.95rem;color:var(--vk)}
@@ -1277,14 +1376,30 @@ if ($proClientFilter !== '' && !in_array($proClientFilter, $proInvoiceFilterOpti
     sort($proInvoiceFilterOptions, SORT_STRING);
 }
 $todayPro = (new DateTimeImmutable('now', $adminTzParis))->format('Y-m-d');
-$proMonthTotals = [];
-foreach ($proCaSummaryByMonth as $sr) {
-    $ym = (string) $sr['ym'];
-    if (!isset($proMonthTotals[$ym])) {
-        $proMonthTotals[$ym] = 0.0;
-    }
-    $proMonthTotals[$ym] += (float) $sr['total_eur'];
+$proCaGrid = tiramii_pro_ca_year_grid($proCaYearRows);
+$proClientSuggestions = tiramii_pro_client_suggestions($proInvoiceClientNames);
+$proCaMonthsWithData = count(array_filter($proCaGrid['monthTotals'], static fn (float $v): bool => $v > 0));
+$proCaMonthlyAverage = $proCaMonthsWithData > 0 ? $proCaGrid['total'] / $proCaMonthsWithData : 0.0;
+$proCaActiveClients = count(array_filter($proCaGrid['clientTotals'], static fn (float $v): bool => $v > 0));
+$proCaObjectifPct = min(100, (int) round($proCaActiveClients / TIRAMII_PRO_OBJECTIF_RESTAURANTS * 100));
+$proCaMonthLabels = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+$proCaYearUrl = static fn (int $y): string => $proTabAction . '&ca_annee=' . $y . '#ca-annee';
+$proEuro = static fn (float $v): string => number_format($v, 0, ',', ' ') . ' €';
+$proNowMonthIndex = (int) (new DateTimeImmutable('now', $adminTzParis))->format('n') - 1;
+if ($proCaYear < $proCaCurrentYear) {
+    $proCaRefMonth = 11;
+} elseif ($proCaYear === $proCaCurrentYear) {
+    $proCaRefMonth = $proNowMonthIndex - 1;
+} else {
+    $proCaRefMonth = -1;
 }
+$proCaAlerts = tiramii_pro_ca_alerts($proCaGrid['clients'], $proCaRefMonth);
+$proCaRefTotal = $proCaRefMonth >= 0 ? $proCaGrid['monthTotals'][$proCaRefMonth] : 0.0;
+$proCaPrevTotal = $proCaRefMonth >= 1 ? $proCaGrid['monthTotals'][$proCaRefMonth - 1] : 0.0;
+$proCaRefChange = $proCaPrevTotal > 0 ? ($proCaRefTotal - $proCaPrevTotal) / $proCaPrevTotal * 100 : null;
+$proCaChartMax = max(1.0, ...$proCaGrid['monthTotals']);
+$proBulkDefaultMonth = $proCaYear === $proCaCurrentYear ? $proNowMonthIndex : 11;
+$proBulkClients = tiramii_pro_client_suggestions(array_keys($proCaGrid['clients']));
 ?>
 <div class="wrap stack">
   <?php if ($proInvoiceClientNames !== []): ?>
@@ -1385,7 +1500,12 @@ foreach ($proCaSummaryByMonth as $sr) {
       <div class="form-row-pro">
         <div class="form-group-pro">
           <label for="pro_restaurant">Restaurant / client pro</label>
-          <input type="text" name="pro_restaurant" id="pro_restaurant" required maxlength="255" placeholder="Ex. Bistrot du Coin">
+          <input type="text" name="pro_restaurant" id="pro_restaurant" required maxlength="255" list="pro-client-names" autocomplete="off" placeholder="Choisir un client ou taper un nouveau nom">
+          <datalist id="pro-client-names">
+            <?php foreach ($proClientSuggestions as $sugg): ?>
+            <option value="<?= h($sugg) ?>"></option>
+            <?php endforeach; ?>
+          </datalist>
         </div>
         <div class="form-group-pro">
           <label for="pro_amount">Montant TTC (€)</label>
@@ -1407,35 +1527,167 @@ foreach ($proCaSummaryByMonth as $sr) {
       </div>
     </form>
 
-    <h3 style="font-size:1rem;margin:28px 0 10px;font-family:'Playfair Display',serif;color:var(--vk)">Synthèse par mois et restaurant</h3>
-    <?php if ($proCaSummaryByMonth === []): ?>
-      <p class="muted">Aucune ligne CA pro pour l’instant.</p>
-    <?php else: ?>
-      <table class="pro-table">
-        <thead><tr><th>Mois</th><th>Restaurant</th><th class="num">CA (€)</th></tr></thead>
-        <tbody>
-          <?php
-          $lastYm = null;
-          foreach ($proCaSummaryByMonth as $sr):
-              $ym = (string) $sr['ym'];
-              if ($lastYm !== null && $ym !== $lastYm):
-                  ?>
-          <tr class="pro-month-total"><td colspan="2">Total <?= h($lastYm) ?></td><td class="num"><?= h(number_format($proMonthTotals[$lastYm] ?? 0, 2, ',', ' ')) ?> €</td></tr>
-              <?php
-              endif;
-              $lastYm = $ym;
-              ?>
-          <tr>
-            <td><?= h($ym) ?></td>
-            <td><?= h((string) $sr['restaurant_name']) ?></td>
-            <td class="num"><?= h(number_format((float) $sr['total_eur'], 2, ',', ' ')) ?> €</td>
-          </tr>
-          <?php endforeach; ?>
-          <?php if ($lastYm !== null): ?>
-          <tr class="pro-month-total"><td colspan="2">Total <?= h($lastYm) ?></td><td class="num"><?= h(number_format($proMonthTotals[$lastYm] ?? 0, 2, ',', ' ')) ?> €</td></tr>
+    <div class="topbar" id="ca-annee" style="margin-top:28px">
+      <h3 style="font-size:1rem;margin:0;font-family:'Playfair Display',serif;color:var(--vk)">CA par client — <?= (int) $proCaYear ?></h3>
+      <div class="ca-year-nav">
+        <a class="btn-link secondary btn-small" href="<?= h($proCaYearUrl($proCaYear - 1)) ?>">← <?= (int) $proCaYear - 1 ?></a>
+        <?php if ($proCaYear < $proCaCurrentYear + 1): ?>
+        <a class="btn-link secondary btn-small" href="<?= h($proCaYearUrl($proCaYear + 1)) ?>"><?= (int) $proCaYear + 1 ?> →</a>
+        <?php endif; ?>
+      </div>
+    </div>
+
+    <div class="ca-kpis">
+      <div class="ca-kpi">
+        <div class="lbl">CA pro <?= (int) $proCaYear ?></div>
+        <div class="val"><?= h($proEuro($proCaGrid['total'])) ?></div>
+        <div class="sub"><?= (int) $proCaMonthsWithData ?> mois saisi<?= $proCaMonthsWithData > 1 ? 's' : '' ?></div>
+      </div>
+      <div class="ca-kpi">
+        <div class="lbl">CA moyen par mois</div>
+        <div class="val"><?= h($proEuro($proCaMonthlyAverage)) ?></div>
+        <div class="sub">sur les mois saisis</div>
+      </div>
+      <?php if ($proCaRefMonth >= 0): ?>
+      <div class="ca-kpi<?= $proCaRefChange !== null && $proCaRefChange < 0 ? ' warn' : '' ?>">
+        <div class="lbl">Dernier mois complet (<?= h($proCaMonthLabels[$proCaRefMonth]) ?>)</div>
+        <div class="val"><?= h($proEuro($proCaRefTotal)) ?></div>
+        <div class="sub">
+          <?php if ($proCaRefChange === null): ?>
+            pas de comparaison possible
+          <?php else: ?>
+            <span class="<?= $proCaRefChange < 0 ? 'ca-down' : 'ca-up' ?>"><?= $proCaRefChange < 0 ? '▼' : '▲' ?> <?= h(number_format(abs($proCaRefChange), 0, ',', ' ')) ?> %</span>
+            vs <?= h($proCaMonthLabels[$proCaRefMonth - 1]) ?>
           <?php endif; ?>
-        </tbody>
-      </table>
+        </div>
+      </div>
+      <?php endif; ?>
+      <div class="ca-kpi<?= $proCaGrid['chickenSpotShare'] > 50 ? ' warn' : '' ?>">
+        <div class="lbl">Part Chicken Spot</div>
+        <div class="val"><?= h(number_format($proCaGrid['chickenSpotShare'], 0, ',', ' ')) ?> %</div>
+        <div class="sub"><?= $proCaGrid['chickenSpotShare'] > 50 ? 'Risque : plus de la moitié du CA' : 'du CA pro' ?></div>
+      </div>
+      <div class="ca-kpi">
+        <div class="lbl">Objectif <?= TIRAMII_PRO_OBJECTIF_RESTAURANTS ?> restaurants</div>
+        <div class="val"><?= (int) $proCaActiveClients ?> / <?= TIRAMII_PRO_OBJECTIF_RESTAURANTS ?></div>
+        <div class="ca-progress"><span style="width:<?= (int) $proCaObjectifPct ?>%"></span></div>
+        <div class="sub">clients avec du CA en <?= (int) $proCaYear ?></div>
+      </div>
+    </div>
+
+    <?php if ($proCaGrid['total'] > 0): ?>
+    <div class="ca-chart" aria-label="CA pro par mois">
+      <?php foreach ($proCaGrid['monthTotals'] as $mi => $v): ?>
+      <div class="ca-bar<?= $mi === $proCaRefMonth ? ' ref' : '' ?>" title="<?= h($proCaMonthLabels[$mi] . ' : ' . $proEuro($v)) ?>">
+        <span class="amt"><?= $v > 0 ? h(number_format($v / 1000, 1, ',', ' ')) . ' k' : '' ?></span>
+        <span class="bar" style="height:<?= (int) round($v / $proCaChartMax * 100) ?>%"></span>
+        <span class="m"><?= h($proCaMonthLabels[$mi]) ?></span>
+      </div>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+
+    <?php if ($proCaAlerts !== []): ?>
+    <div class="ca-alerts">
+      <strong>À relancer — <?= h($proCaMonthLabels[$proCaRefMonth]) ?> comparé à <?= h($proCaMonthLabels[$proCaRefMonth - 1]) ?></strong>
+      <ul>
+        <?php foreach ($proCaAlerts as $al): ?>
+        <li>
+          <span class="status-pill <?= $al['type'] === 'absent' ? 'ca-pill-absent' : 'ca-pill-baisse' ?>"><?= $al['type'] === 'absent' ? 'Aucune commande' : 'En baisse' ?></span>
+          <strong><?= h($al['name']) ?></strong> :
+          <?= h($proEuro($al['before'])) ?> → <?= h($proEuro($al['after'])) ?>
+          (<?= h(number_format($al['change'], 0, ',', ' ')) ?> %)
+        </li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+    <?php endif; ?>
+
+    <details class="ca-bulk"<?= $proCaGrid['clients'] === [] ? ' open' : '' ?>>
+      <summary>⚡ Saisie rapide : tout un mois en une fois</summary>
+      <form method="post" action="<?= h($proTabAction) ?>">
+        <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
+        <div class="form-group-pro" style="max-width:260px">
+          <label for="pro_bulk_month">Mois</label>
+          <select name="pro_bulk_month" id="pro_bulk_month">
+            <?php foreach ($proCaMonthLabels as $mi => $lbl): ?>
+            <option value="<?= h(sprintf('%04d-%02d', $proCaYear, $mi + 1)) ?>" data-mi="<?= (int) $mi ?>"<?= $mi === $proBulkDefaultMonth ? ' selected' : '' ?>><?= h($lbl . ' ' . $proCaYear) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="ca-bulk-grid">
+          <?php foreach ($proBulkClients as $bi => $bc):
+              $already = $proCaGrid['clients'][$bc] ?? array_fill(0, 12, 0.0);
+              ?>
+          <label class="ca-bulk-row">
+            <span><?= h($bc) ?></span>
+            <input type="hidden" name="pro_bulk_name[<?= (int) $bi ?>]" value="<?= h($bc) ?>">
+            <input type="text" name="pro_bulk_amount[<?= (int) $bi ?>]" inputmode="decimal" placeholder="€">
+            <small class="ca-already" data-months="<?= h(json_encode(array_map(static fn (float $v): float => round($v, 2), $already))) ?>"></small>
+          </label>
+          <?php endforeach; ?>
+        </div>
+        <p class="helper">Laissez vide les clients sans CA ce mois-là. Les montants s’ajoutent à ceux déjà saisis (indiqués en gris).</p>
+        <div class="actions"><button type="submit" name="add_pro_ca_bulk" value="1" class="primary">⚡ Enregistrer le mois</button></div>
+      </form>
+    </details>
+    <script>
+    (function () {
+      var sel = document.getElementById('pro_bulk_month');
+      if (!sel) return;
+      function refresh() {
+        var mi = +sel.options[sel.selectedIndex].getAttribute('data-mi');
+        document.querySelectorAll('.ca-already').forEach(function (el) {
+          var v = JSON.parse(el.getAttribute('data-months') || '[]')[mi] || 0;
+          el.textContent = v > 0 ? 'déjà : ' + Math.round(v).toLocaleString('fr-FR') + ' €' : '';
+        });
+      }
+      sel.addEventListener('change', refresh);
+      refresh();
+    })();
+    </script>
+
+    <?php if ($proCaGrid['clients'] === []): ?>
+      <p class="muted">Aucun CA pro saisi pour <?= (int) $proCaYear ?>. Utilisez la saisie rapide ou le formulaire ci-dessus.</p>
+    <?php else: ?>
+      <div class="ca-grid-wrap">
+        <table class="pro-table ca-grid">
+          <thead>
+            <tr>
+              <th class="client">Client</th>
+              <?php foreach ($proCaMonthLabels as $lbl): ?><th class="num"><?= h($lbl) ?></th><?php endforeach; ?>
+              <th class="num">Total</th>
+              <th class="num">Part</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($proCaGrid['clients'] as $clientName => $months):
+                $clientTotal = $proCaGrid['clientTotals'][$clientName] ?? 0.0;
+                $best = max($months);
+                ?>
+            <tr>
+              <td class="client"><?= h((string) $clientName) ?></td>
+              <?php foreach ($months as $v): ?>
+              <td class="num<?= $v <= 0 ? ' zero' : ($v === $best ? ' best' : '') ?>"><?= $v > 0 ? h(number_format($v, 0, ',', ' ')) : '—' ?></td>
+              <?php endforeach; ?>
+              <td class="num"><strong><?= h($proEuro($clientTotal)) ?></strong></td>
+              <td class="num"><?= $proCaGrid['total'] > 0 ? h(number_format($clientTotal / $proCaGrid['total'] * 100, 0, ',', ' ')) . ' %' : '—' ?></td>
+            </tr>
+            <?php endforeach; ?>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td class="client">Total</td>
+              <?php foreach ($proCaGrid['monthTotals'] as $v): ?>
+              <td class="num"><?= $v > 0 ? h(number_format($v, 0, ',', ' ')) : '—' ?></td>
+              <?php endforeach; ?>
+              <td class="num"><?= h($proEuro($proCaGrid['total'])) ?></td>
+              <td class="num">100 %</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="helper" style="margin-top:8px">Montants TTC en euros. En vert : le meilleur mois de chaque client. « — » : aucun CA saisi ce mois-là.</p>
     <?php endif; ?>
 
     <h3 style="font-size:1rem;margin:28px 0 10px;font-family:'Playfair Display',serif;color:var(--vk)">Dernières saisies</h3>
