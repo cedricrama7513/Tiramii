@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Board from "@/components/Board";
-import { OBJECTIF_CLIENTS, dateFr, euros, todayParis } from "@/lib/constants";
+import { OBJECTIF_CLIENTS, dateFr, euros, margeMensuelle, todayParis } from "@/lib/constants";
 import { listContacts } from "@/lib/contacts";
 
 function addDays(iso: string, days: number): string {
@@ -19,6 +19,8 @@ export default async function Home() {
   const caTotal = clients.reduce((s, c) => s + (c.ca_mensuel ?? 0), 0);
   const caRenseigne = clients.filter((c) => c.ca_mensuel != null).length;
   const chickenCa = clients.filter((c) => c.enseigne === "Chicken Spot").reduce((s, c) => s + (c.ca_mensuel ?? 0), 0);
+  const margeTotal = clients.reduce((s, c) => s + (margeMensuelle(c) ?? 0), 0);
+  const margeAnnuelle = margeTotal * 12;
   const relances = contacts
     .filter((c) => c.prochaine_relance && c.prochaine_relance <= inAWeek && c.statut !== "Inactif")
     .sort((a, b) => (a.prochaine_relance! < b.prochaine_relance! ? -1 : 1));
@@ -52,6 +54,13 @@ export default async function Home() {
           <div className="sub">
             {caRenseigne} / {clients.length} clients renseignés
             {caTotal > 0 && ` · Chicken Spot ${Math.round((chickenCa / caTotal) * 100)} %`}
+          </div>
+        </div>
+        <div className="kpi">
+          <div className="lbl">Marge mensuelle</div>
+          <div className="val">{euros(margeTotal)}</div>
+          <div className="sub">
+            {caTotal > 0 ? `${Math.round((margeTotal / caTotal) * 100)} % du CA · ${euros(margeAnnuelle)} / an` : "renseignez le CA des clients"}
           </div>
         </div>
         <div className={`kpi${dues > 0 ? " alert" : ""}`}>

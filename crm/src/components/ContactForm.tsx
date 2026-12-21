@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ENSEIGNES, JOURS, STATUTS, type Contact } from "@/lib/constants";
+import { ENSEIGNES, JOURS, MARGE_DEFAUT, STATUTS, euros, type Contact } from "@/lib/constants";
 
 type FormState = {
   nom: string;
@@ -15,6 +15,7 @@ type FormState = {
   ville: string;
   jours_livraison: string;
   ca_mensuel: string;
+  marge_pct: string;
   prochaine_relance: string;
   notes: string;
 };
@@ -31,6 +32,7 @@ function toForm(c?: Contact): FormState {
     ville: c?.ville ?? "",
     jours_livraison: c?.jours_livraison ?? "",
     ca_mensuel: c?.ca_mensuel != null ? String(c.ca_mensuel).replace(".", ",") : "",
+    marge_pct: String(c?.marge_pct ?? MARGE_DEFAUT).replace(".", ","),
     prochaine_relance: c?.prochaine_relance ?? "",
     notes: c?.notes ?? "",
   };
@@ -43,6 +45,9 @@ export default function ContactForm({ contact }: { contact?: Contact }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF((s) => ({ ...s, [k]: e.target.value }));
+  const caNum = Number(f.ca_mensuel.replace(",", ".").replace(/\s/g, ""));
+  const pctNum = Number(f.marge_pct.replace(",", ".").replace(/[\s%]/g, ""));
+  const margePreview = f.ca_mensuel && Number.isFinite(caNum) && Number.isFinite(pctNum) ? (caNum * pctNum) / 100 : null;
   const jours = f.jours_livraison ? f.jours_livraison.split(",") : [];
   const toggleJour = (j: string) =>
     setF((s) => ({ ...s, jours_livraison: JOURS.filter((x) => (x === j ? !jours.includes(j) : jours.includes(x))).join(",") }));
@@ -121,6 +126,11 @@ export default function ContactForm({ contact }: { contact?: Contact }) {
         <div className="field">
           <label htmlFor="ca_mensuel">CA mensuel (€)</label>
           <input id="ca_mensuel" value={f.ca_mensuel} onChange={set("ca_mensuel")} inputMode="decimal" placeholder="Ex. 250" />
+        </div>
+        <div className="field">
+          <label htmlFor="marge_pct">Marge (%)</label>
+          <input id="marge_pct" value={f.marge_pct} onChange={set("marge_pct")} inputMode="decimal" placeholder={String(MARGE_DEFAUT)} />
+          {margePreview != null && <span className="muted small">≈ {euros(margePreview)} de marge par mois</span>}
         </div>
         <div className="field">
           <label htmlFor="prochaine_relance">Prochaine relance</label>

@@ -17,6 +17,7 @@ export type TypeInteraction = (typeof TYPES_INTERACTION)[number];
 export const JOURS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"] as const;
 
 export const OBJECTIF_CLIENTS = 50;
+export const MARGE_DEFAUT = 28;
 
 export type Contact = {
   id: number;
@@ -30,6 +31,7 @@ export type Contact = {
   ville: string;
   jours_livraison: string;
   ca_mensuel: number | null;
+  marge_pct: number;
   prochaine_relance: string | null;
   notes: string;
   derniere_interaction: string | null;
@@ -56,6 +58,14 @@ export function telUrl(tel: string): string | null {
 export function euros(v: number | null | undefined): string {
   if (v == null) return "—";
   return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(v);
+}
+
+export function margeMensuelle(c: Pick<Contact, "ca_mensuel" | "marge_pct">): number | null {
+  return c.ca_mensuel == null ? null : (c.ca_mensuel * c.marge_pct) / 100;
+}
+
+export function pctFr(v: number): string {
+  return `${String(v).replace(".", ",")} %`;
 }
 
 export function dateFr(d: string | null): string {

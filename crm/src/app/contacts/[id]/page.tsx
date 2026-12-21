@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ContactForm from "@/components/ContactForm";
 import Journal from "@/components/Journal";
-import { dateFr, euros, telUrl, todayParis, wazeUrl } from "@/lib/constants";
+import { dateFr, euros, margeMensuelle, pctFr, telUrl, todayParis, wazeUrl } from "@/lib/constants";
 import { getContact, listInteractions } from "@/lib/contacts";
 
 export default async function ContactPage({ params }: { params: Promise<{ id: string }> }) {
@@ -24,7 +24,8 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
           <h1>{contact.nom}</h1>
           <p className="muted small" style={{ margin: "6px 0 0" }}>
             <span className="pill statut">{contact.statut}</span> {contact.enseigne && `· ${contact.enseigne}`}
-            {contact.ville && ` · ${contact.ville}`} · CA mensuel {euros(contact.ca_mensuel)} · dernier échange {dateFr(contact.derniere_interaction)}
+            {contact.ville && ` · ${contact.ville}`} · CA mensuel {euros(contact.ca_mensuel)}
+            {contact.ca_mensuel != null && ` · marge ${euros(margeMensuelle(contact))} (${pctFr(contact.marge_pct)})`} · dernier échange {dateFr(contact.derniere_interaction)}
           </p>
         </div>
         <div className="quick">

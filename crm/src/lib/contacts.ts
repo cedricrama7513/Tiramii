@@ -4,7 +4,7 @@ import { ENSEIGNES, STATUTS, TYPES_INTERACTION, type Contact, type Interaction }
 
 const SELECT_CONTACT = `
   select c.id, c.nom, c.enseigne, c.statut, c.contact, c.telephone, c.adresse, c.cp, c.ville,
-         c.jours_livraison, c.ca_mensuel::float8 as ca_mensuel,
+         c.jours_livraison, c.ca_mensuel::float8 as ca_mensuel, c.marge_pct::float8 as marge_pct,
          to_char(c.prochaine_relance, 'YYYY-MM-DD') as prochaine_relance, c.notes,
          (select to_char(max(i.date), 'YYYY-MM-DD') from interactions i where i.contact_id = c.id) as derniere_interaction
   from contacts c`;
@@ -29,7 +29,7 @@ export async function listInteractions(contactId: number): Promise<Interaction[]
 const TEXT_FIELDS = ["nom", "enseigne", "contact", "telephone", "adresse", "cp", "ville", "jours_livraison", "notes"] as const;
 const MAX_LEN: Record<string, number> = { notes: 5000 };
 
-export type ContactInput = Partial<Record<(typeof TEXT_FIELDS)[number] | "statut" | "ca_mensuel" | "prochaine_relance", unknown>>;
+export type ContactInput = Partial<Record<(typeof TEXT_FIELDS)[number] | "statut" | "ca_mensuel" | "marge_pct" | "prochaine_relance", unknown>>;
 
 /** Returns the validated subset of fields, or an error message. */
 export function parseContactInput(body: unknown, requireNom: boolean): { ok: true; values: Record<string, unknown> } | { ok: false; error: string } {
@@ -53,6 +53,11 @@ export function parseContactInput(body: unknown, requireNom: boolean): { ok: tru
       if (!Number.isFinite(n) || n < 0 || n > 1_000_000) return { ok: false, error: "CA mensuel invalide." };
       values.ca_mensuel = Math.round(n * 100) / 100;
     }
+  }
+  if (input.marge_pct !== undefined && input.marge_pct !== "" && input.marge_pct !== null) {
+    const n = Number(String(input.marge_pct).replace(",", ".").replace(/[\s%]/g, ""));
+    if (!Number.isFinite(n) || n < 0 || n > 100) return { ok: false, error: "Marge invalide (entre 0 et 100 %)." };
+    values.marge_pct = Math.round(n * 100) / 100;
   }
   if (input.prochaine_relance !== undefined) {
     if (input.prochaine_relance === null || input.prochaine_relance === "") values.prochaine_relance = null;
